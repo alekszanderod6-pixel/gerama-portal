@@ -7,32 +7,9 @@
 (function() {
     'use strict';
 
-    // ── Static fallback schedule (same as vacation-classes.html) ──
-    var STATIC_SCHEDULE = [
-        { course_name:'Solid State',                            class_date:'2026-10-06', start_time:'19:30', end_time:'21:00', tutor_names:'zANDEROD & Perry',   meeting_link:'https://gerama-portal.vercel.app/classroom.html' },
-        { course_name:'DC Machines & Transformers',             class_date:'2026-10-07', start_time:'19:30', end_time:'20:30', tutor_names:'Jerome & Ray',       meeting_link:'https://gerama-portal.vercel.app/classroom.html' },
-        { course_name:'Electrical Circuits Analysis & Design',  class_date:'2026-10-08', start_time:'19:30', end_time:'21:00', tutor_names:'Azakora & Priscy',   meeting_link:'https://gerama-portal.vercel.app/classroom.html' },
-        { course_name:'MATLAB',                                 class_date:'2026-10-09', start_time:'19:30', end_time:'20:30', tutor_names:'Edem & Prophet',     meeting_link:'https://gerama-portal.vercel.app/classroom.html' },
-        { course_name:'DC Machines & Transformers',             class_date:'2026-10-10', start_time:'19:00', end_time:'20:00', tutor_names:'Jonathan & Prophet', meeting_link:'https://gerama-portal.vercel.app/classroom.html' },
-        { course_name:'Solid State',                            class_date:'2026-10-10', start_time:'20:05', end_time:'21:00', tutor_names:'Hebert & zANDEROD',  meeting_link:'https://gerama-portal.vercel.app/classroom.html' },
-        { course_name:'Linear Algebra',                         class_date:'2026-10-11', start_time:'19:30', end_time:'21:00', tutor_names:'Joseph & John',      meeting_link:'https://gerama-portal.vercel.app/classroom.html' },
-        { course_name:'Solid State',                            class_date:'2026-10-13', start_time:'19:30', end_time:'21:00', tutor_names:'TBA',                meeting_link:'https://gerama-portal.vercel.app/classroom.html' },
-        { course_name:'DC Machines & Transformers',             class_date:'2026-10-14', start_time:'19:30', end_time:'21:00', tutor_names:'TBA',                meeting_link:'https://gerama-portal.vercel.app/classroom.html' },
-        { course_name:'Electrical Circuits Analysis & Design',  class_date:'2026-10-15', start_time:'19:30', end_time:'20:30', tutor_names:'TBA',                meeting_link:'https://gerama-portal.vercel.app/classroom.html' },
-        { course_name:'Electrical Measurement & Instrumentation',class_date:'2026-10-16',start_time:'19:30', end_time:'20:30', tutor_names:'TBA',                meeting_link:'https://gerama-portal.vercel.app/classroom.html' },
-        { course_name:'Solid State Live Quiz',                  class_date:'2026-10-16', start_time:'21:00', end_time:'22:30', tutor_names:'TBA',                meeting_link:'https://gerama-portal.vercel.app/classroom.html' },
-        { course_name:'MATLAB',                                 class_date:'2026-10-17', start_time:'19:30', end_time:'20:30', tutor_names:'TBA',                meeting_link:'https://gerama-portal.vercel.app/classroom.html' },
-        { course_name:'Linear Algebra',                         class_date:'2026-10-18', start_time:'19:00', end_time:'20:30', tutor_names:'TBA',                meeting_link:'https://gerama-portal.vercel.app/classroom.html' },
-        { course_name:'Electric Circuit Design',                class_date:'2026-10-18', start_time:'20:30', end_time:'21:30', tutor_names:'TBA',                meeting_link:'https://gerama-portal.vercel.app/classroom.html' },
-        { course_name:'Electrical Measurement & Instrumentation',class_date:'2026-10-19',start_time:'19:30', end_time:'21:00', tutor_names:'TBA',                meeting_link:'https://gerama-portal.vercel.app/classroom.html' },
-        { course_name:'DC Machines & Transformers',             class_date:'2026-10-20', start_time:'19:30', end_time:'21:00', tutor_names:'TBA',                meeting_link:'https://gerama-portal.vercel.app/classroom.html' },
-        { course_name:'Electrical Circuits Analysis & Design',  class_date:'2026-10-21', start_time:'19:30', end_time:'21:00', tutor_names:'TBA',                meeting_link:'https://gerama-portal.vercel.app/classroom.html' },
-        { course_name:'MATLAB',                                 class_date:'2026-10-22', start_time:'19:30', end_time:'21:00', tutor_names:'TBA',                meeting_link:'https://gerama-portal.vercel.app/classroom.html' },
-        { course_name:'Solid State Live Quiz',                  class_date:'2026-10-23', start_time:'19:30', end_time:'21:30', tutor_names:'TBA',                meeting_link:'https://gerama-portal.vercel.app/classroom.html' },
-        { course_name:'General Recap & Quizzes',                class_date:'2026-10-24', start_time:'19:30', end_time:'21:00', tutor_names:'TBA',                meeting_link:'https://gerama-portal.vercel.app/classroom.html' },
-        { course_name:'General Recap & Quizzes',                class_date:'2026-10-25', start_time:'19:30', end_time:'21:00', tutor_names:'TBA',                meeting_link:'https://gerama-portal.vercel.app/classroom.html' },
-        { course_name:'General Recap & Quizzes',                class_date:'2026-10-26', start_time:'19:30', end_time:'21:00', tutor_names:'TBA',                meeting_link:'https://gerama-portal.vercel.app/classroom.html' },
-    ];
+    // ── Static fallback schedule - REMOVED (outdated October 2026 data) ──
+    // All vacation classes now load from database only
+    var STATIC_SCHEDULE = [];
 
     var COURSE_COLORS = {
         'Solid State':'#ef4444','Solid State Live Quiz':'#ef4444',
