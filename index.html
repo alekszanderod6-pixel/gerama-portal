@@ -1192,30 +1192,10 @@ body { font-family:'Inter',sans-serif; background:var(--light); color:var(--text
   }
 
   function detectAuth() {
-    // Check localStorage immediately for faster UI update
-    var quickCheck = localStorage.getItem('gerama_loggedIn') === 'true' || 
-                     sessionStorage.getItem('gerama_loggedIn') === 'true' ||
-                     sessionStorage.getItem('gerama_session_active') === 'true';
-    
-    if (quickCheck) {
-      console.log('[GERAMA] Quick check: User appears logged in from storage');
-      applyGuestUI(false); // Show logged-in view immediately
-    }
-    
-    // Then verify with Supabase session (async)
-    if (typeof window.geramaSupabase === 'undefined') { 
-      setTimeout(detectAuth, 300); 
-      return; 
-    }
-    
+    if (typeof window.geramaSupabase === 'undefined') { setTimeout(detectAuth, 300); return; }
     window.geramaSupabase.auth.getSession().then(function(r) {
-      var hasSession = !!(r && r.data && r.data.session);
-      console.log('[GERAMA] Session check result:', hasSession ? 'LOGGED IN' : 'GUEST');
-      applyGuestUI(!hasSession);
-    }).catch(function(err) { 
-      console.error('[GERAMA] Session check error:', err);
-      applyGuestUI(true); 
-    });
+      applyGuestUI(!(r && r.data && r.data.session));
+    }).catch(function() { applyGuestUI(true); });
   }
   detectAuth();
 })();

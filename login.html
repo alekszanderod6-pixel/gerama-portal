@@ -232,10 +232,16 @@
                     return;
                 }
 
-                // Persist login state FIRST
+                // Show success message BEFORE redirect
+                errorMsg.style.color = '#065f46';
+                errorMsg.style.background = '#d1fae5';
+                errorMsg.style.padding = '0.6rem 1rem';
+                errorMsg.style.borderRadius = '10px';
+                errorMsg.innerText = '✅ Login successful! Redirecting...';
+
+                // Persist login state
                 sessionStorage.setItem('gerama_loggedIn', 'true');
                 localStorage.setItem('gerama_loggedIn', 'true');
-                sessionStorage.setItem('gerama_session_active', 'true');
 
                 // Build profile from metadata + DB (non-blocking)
                 const meta = data.user.user_metadata || {};
@@ -286,18 +292,11 @@
                     window.geramaLinkOneSignal();
                 }
 
-                // Show success message
-                errorMsg.style.color = '#065f46';
-                errorMsg.style.background = '#d1fae5';
-                errorMsg.style.padding = '0.6rem 1rem';
-                errorMsg.style.borderRadius = '10px';
-                errorMsg.innerText = '✅ Login successful! Redirecting to home...';
-
-                // Wait for session to fully persist, then redirect to HOME PAGE (logged-in view)
-                console.log('✅ Login complete, redirecting to home page...');
+                // Wait for session to fully persist, then redirect to DASHBOARD (not public homepage)
+                console.log('✅ Login complete, redirecting to dashboard...');
                 setTimeout(() => {
-                    window.location.replace('index.html');
-                }, 800);
+                    window.location.replace('dashboard.html');
+                }, 500);
 
             } catch (err) {
                 shake('Login failed. Please try again.');
