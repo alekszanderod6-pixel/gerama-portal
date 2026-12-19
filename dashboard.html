@@ -716,6 +716,50 @@ async function loadDashboardData(){
     g.total_marks = g.total_marks || g.points;
   });
 
+  // Make loadDashboardData available globally for gerama-features.js to patch
+  window.loadDashboardData = loadDashboardData;
+
+  // Define renderGrades function that gerama-features.js will patch
+  window.renderGrades = function(grades) {
+    var sec = document.getElementById('gradesSection');
+    if(!sec) return;
+    if(!grades || !grades.length){
+      sec.innerHTML = '<p style="color:#9ca3af;text-align:center;font-size:0.85rem;padding:1rem;">No grades yet. Complete assignments to see your performance!</p>';
+      return;
+    }
+    sec.innerHTML = grades.map(function(g){
+      var score = parseFloat(g.score) || 0;
+      var max = parseFloat(g.total_marks || g.points || 100);
+      var pct = max > 0 ? Math.round((score/max)*100) : 0;
+      var color = pct >= 70 ? '#059669' : pct >= 50 ? '#d97706' : '#dc2626';
+      return '<div class="grade-item">'+
+        '<div class="grade-item-icon"><i class="fas fa-file-alt"></i></div>'+
+        '<div class="grade-item-info">'+
+          '<div class="grade-item-title">'+escD(g.assignment_title||'Assignment')+'</div>'+
+          '<div class="grade-item-sub">'+escD(g.course||'Course')+'</div>'+
+        '</div>'+
+        '<div class="grade-item-score" style="color:'+color+'">'+score+'/'+max+'</div>'+
+      '</div>';
+    }).join('');
+  };
+
+  // Define renderClasses function that gerama-features.js will patch
+  window.renderClasses = function(classes) {
+    // Placeholder - classes are loaded in classroom.html
+    console.log('[renderClasses] Classes loaded:', classes.length);
+  };
+
+  // Define buildMsgHtml function for connect.html emoji reactions
+  window.buildMsgHtml = function(m, mine) {
+    // Placeholder - actual implementation in connect.html
+    return '';
+  };
+
+  // Define renderMessages function for connect.html
+  window.renderMessages = function(data, container) {
+    // Placeholder - actual implementation in connect.html
+  };
+
   // Sync Supabase profile data to localStorage
   if(profRes && profRes.data){
     var p = profRes.data;

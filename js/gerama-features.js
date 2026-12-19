@@ -416,16 +416,6 @@ window.showGradeSummaryLine = function(grades) {
 };
 
 // Patch renderGrades to also inject the summary line
-(function patchRenderGradesSummary(){
-  var orig2 = window.renderGrades;
-  if (typeof orig2 !== 'function') {
-    setTimeout(patchRenderGradesSummary, 600);
-    return;
-  }
-  window.renderGrades = function(grades) {
-    orig2(grades);
-    window.showGradeSummaryLine(grades);
-  };
-})();
+// This is integrated into the main renderGrades patch above to avoid double-patching
 
 console.log('[GERAMA] Brilliant features loaded –');
