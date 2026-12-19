@@ -93,11 +93,35 @@
         @media (max-width:480px){ .login-body{ padding:1.5rem; } .login-header{ padding:1.5rem; } }
     </style>
     <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
-    <script src="js/env-config.js" onerror="console.warn('env-config.js not found')"></script>
+    
+    <!-- EMBEDDED CONFIG - GUARANTEED TO WORK -->
+    <script>
+        // Set configuration IMMEDIATELY before any other scripts
+        window.__SUPABASE_URL = 'https://obfhmyeghurqfxingwtu.supabase.co';
+        window.__SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9iZmhteWVnaHVycWZ4aW5nd3R1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU3OTIxODMsImV4cCI6MjEwMTM2ODE4M30.mAgIHzhodRXTya-BfhA_ZLD2eoeshle79Zx6isKbXj4';
+        window.__MEDIA_SUPABASE_URL = 'https://ykffelsvpopmpeagyhse.supabase.co';
+        window.__MEDIA_SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlrZmZlbHN2cG9wbXBlYWd5aHNlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE0NjE0NTgsImV4cCI6MjEwNzAzNzQ1OH0.zAtMslRU12VFDD93p8oJCao-HoAnDdCaQD3UFFNuwo8';
+        window.__GERAMA_CODE = 'GERAMA2026';
+        console.log('[GERAMA-EMBEDDED] Configuration loaded');
+    </script>
+    
     <script src="js/supabase-config.js"></script>
+    
     <!-- OneSignal Web Push -->
     <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-    <script src="js/onesignal-init.js" defer></script>
+    <script src="js/onesignal-init.js" defer onerror="console.warn('onesignal-init.js not found')"></script>
+    <!-- Debug logging -->
+    <script>
+        window.addEventListener('load', function() {
+            console.log('=== GERAMA LOGIN DEBUG ===');
+            console.log('1. window.supabase:', typeof window.supabase);
+            console.log('2. window.__SUPABASE_URL:', window.__SUPABASE_URL);
+            console.log('3. window.__SUPABASE_KEY:', window.__SUPABASE_KEY ? '***' + window.__SUPABASE_KEY.slice(-6) : 'EMPTY');
+            console.log('4. window.geramaSupabase:', typeof window.geramaSupabase);
+            console.log('5. window.GERAMA_SECRET_CODE:', window.GERAMA_SECRET_CODE);
+            console.log('=========================');
+        });
+    </script>
 </head>
 <body>
     <div class="login-container" id="loginCard">
@@ -155,11 +179,26 @@
                 setTimeout(() => loginCard.classList.remove('shake'), 500);
             }
 
-            // Check Supabase
+            // Wait for Supabase to initialize (max 5 seconds)
+            let attempts = 0;
+            while (typeof window.geramaSupabase === 'undefined' && attempts < 50) {
+                console.log('Waiting for Supabase initialization... attempt', attempts + 1);
+                await new Promise(resolve => setTimeout(resolve, 100));
+                attempts++;
+            }
+
+            // Check Supabase after waiting
             if (typeof window.geramaSupabase === 'undefined') {
-                shake('Authentication service not available. Please refresh.');
+                console.error('GERAMA SUPABASE NOT INITIALIZED');
+                console.error('Check the following:');
+                console.error('- window.supabase:', typeof window.supabase);
+                console.error('- window.__SUPABASE_URL:', window.__SUPABASE_URL);
+                console.error('- window.__SUPABASE_KEY:', window.__SUPABASE_KEY ? 'SET' : 'EMPTY');
+                shake('Authentication service not available. Check browser console (F12) for details.');
                 return;
             }
+
+            console.log('Supabase available, proceeding with login...');
 
             // Validate secret code
             const expected = window.GERAMA_SECRET_CODE || 'GERAMA2026';
@@ -192,6 +231,13 @@
                     document.getElementById('password').value = '';
                     return;
                 }
+
+                // Show success message BEFORE redirect
+                errorMsg.style.color = '#065f46';
+                errorMsg.style.background = '#d1fae5';
+                errorMsg.style.padding = '0.6rem 1rem';
+                errorMsg.style.borderRadius = '10px';
+                errorMsg.innerText = '✅ Login successful! Redirecting...';
 
                 // Persist login state
                 sessionStorage.setItem('gerama_loggedIn', 'true');
@@ -246,8 +292,11 @@
                     window.geramaLinkOneSignal();
                 }
 
-                // Redirect to home
-                window.location.href = 'index.html';
+                // Wait for session to fully persist, then redirect to DASHBOARD (not public homepage)
+                console.log('✅ Login complete, redirecting to dashboard...');
+                setTimeout(() => {
+                    window.location.replace('dashboard.html');
+                }, 500);
 
             } catch (err) {
                 shake('Login failed. Please try again.');

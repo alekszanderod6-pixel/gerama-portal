@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug - GERAMA Login</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a2f1f 0%, #1B5E20 100%);
+            min-height: 100vh;
+            padding: 2rem;
+            color: white;
+        }
+        .debug-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.1);
+            padding: 2rem;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+        h1 { margin-bottom: 1.5rem; color: #FFC107; }
+        .section {
+            background: rgba(0,0,0,0.3);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+        }
+        .section h2 { font-size: 1.1rem; margin-bottom: 1rem; color: #FFC107; }
+        .check { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.8rem; padding: 0.8rem; background: rgba(0,0,0,0.3); border-radius: 8px; }
+        .check .icon { font-size: 1.5rem; min-width: 30px; }
+        .check .label { font-weight: 600; }
+        .check .value { color: #d1d5db; margin-left: auto; }
+        .success { color: #10b981; }
+        .error { color: #ef4444; }
+        .warning { color: #f59e0b; }
+        pre {
+            background: rgba(0,0,0,0.5);
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 0.85rem;
+            margin-top: 1rem;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        button {
+            background: #FFC107;
+            color: #1B5E20;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 30px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-right: 1rem;
+            margin-top: 1rem;
+        }
+        button:hover { background: #FFD54F; }
+        .login-form {
+            background: rgba(255,255,255,0.1);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-top: 1rem;
+        }
+        input {
+            width: 100%;
+            padding: 0.8rem;
+            margin-bottom: 1rem;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 8px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            font-size: 1rem;
+        }
+        input::placeholder { color: rgba(255,255,255,0.5); }
+    </style>
+</head>
+<body>
+    <div class="debug-container">
+        <h1>🔍 GERAMA Login Debug Tool</h1>
+        
+        <div class="section">
+            <h2>Step 1: Script Loading</h2>
+            <div id="scriptCheck">Checking...</div>
+        </div>
+
+        <div class="section">
+            <h2>Step 2: Environment Variables</h2>
+            <div id="envCheck">Checking...</div>
+        </div>
+
+        <div class="section">
+            <h2>Step 3: Supabase Initialization</h2>
+            <div id="supabaseCheck">Checking...</div>
+        </div>
+
+        <div class="section">
+            <h2>Step 4: Test Login</h2>
+            <div class="login-form">
+                <input type="email" id="testEmail" placeholder="Email" value="alexandero.dwumaah@gmail.com">
+                <input type="password" id="testPassword" placeholder="Password">
+                <input type="text" id="testCode" placeholder="Secret Code" value="GERAMA2026">
+                <button onclick="testLogin()">Test Login</button>
+            </div>
+            <div id="loginResult"></div>
+        </div>
+
+        <div class="section">
+            <h2>Console Log</h2>
+            <pre id="consoleLog"></pre>
+        </div>
+    </div>
+
+    <!-- Load scripts in order -->
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <script src="js/env-config.js"></script>
+    <script src="js/supabase-config.js"></script>
+
+    <script>
+        // Capture console output
+        const consoleLog = document.getElementById('consoleLog');
+        const originalLog = console.log;
+        const originalError = console.error;
+        const originalWarn = console.warn;
+        
+        function addToLog(type, ...args) {
+            const timestamp = new Date().toLocaleTimeString();
+            const prefix = type === 'error' ? '❌' : type === 'warn' ? '⚠️' : '📝';
+            consoleLog.textContent += `${prefix} [${timestamp}] ${args.join(' ')}\n`;
+            consoleLog.scrollTop = consoleLog.scrollHeight;
+        }
+        
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            addToLog('log', ...args);
+        };
+        
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            addToLog('error', ...args);
+        };
+
+        console.warn = function(...args) {
+            originalWarn.apply(console, args);
+            addToLog('warn', ...args);
+        };
+
+        function checkIcon(condition) {
+            return condition 
+                ? '<span class="icon success">✅</span>' 
+                : '<span class="icon error">❌</span>';
+        }
+
+        // Check 1: Script Loading
+        setTimeout(() => {
+            const checks = [
+                { 
+                    label: 'Supabase Library', 
+                    condition: typeof window.supabase !== 'undefined',
+                    value: typeof window.supabase !== 'undefined' ? 'Loaded' : 'NOT LOADED'
+                },
+                { 
+                    label: 'env-config.js', 
+                    condition: typeof window.__SUPABASE_URL !== 'undefined',
+                    value: typeof window.__SUPABASE_URL !== 'undefined' ? 'Loaded' : 'NOT LOADED'
+                },
+                { 
+                    label: 'supabase-config.js', 
+                    condition: typeof window.geramaSupabase !== 'undefined',
+                    value: typeof window.geramaSupabase !== 'undefined' ? 'Loaded' : 'NOT LOADED'
+                }
+            ];
+
+            let html = '';
+            checks.forEach(check => {
+                html += `
+                    <div class="check">
+                        ${checkIcon(check.condition)}
+                        <span class="label">${check.label}:</span>
+                        <span class="value ${check.condition ? 'success' : 'error'}">${check.value}</span>
+                    </div>
+                `;
+            });
+            document.getElementById('scriptCheck').innerHTML = html;
+        }, 500);
+
+        // Check 2: Environment Variables
+        setTimeout(() => {
+            const checks = [
+                { label: 'SUPABASE_URL', value: window.__SUPABASE_URL },
+                { label: 'SUPABASE_KEY', value: window.__SUPABASE_KEY ? '***' + window.__SUPABASE_KEY.slice(-6) : 'EMPTY' },
+                { label: 'MEDIA_SUPABASE_URL', value: window.__MEDIA_SUPABASE_URL },
+                { label: 'MEDIA_SUPABASE_KEY', value: window.__MEDIA_SUPABASE_KEY ? '***' + window.__MEDIA_SUPABASE_KEY.slice(-6) : 'EMPTY' },
+                { label: 'GERAMA_CODE', value: window.__GERAMA_CODE || 'EMPTY' },
+                { label: 'GROQ_API_KEY', value: window.__GROQ_API_KEY ? '***' + window.__GROQ_API_KEY.slice(-6) : 'EMPTY' }
+            ];
+
+            let html = '';
+            checks.forEach(check => {
+                const isSet = check.value && check.value !== 'EMPTY' && check.value !== '';
+                html += `
+                    <div class="check">
+                        ${checkIcon(isSet)}
+                        <span class="label">${check.label}:</span>
+                        <span class="value ${isSet ? 'success' : 'error'}">${check.value || '❌ NOT SET'}</span>
+                    </div>
+                `;
+            });
+            document.getElementById('envCheck').innerHTML = html;
+        }, 600);
+
+        // Check 3: Supabase Initialization
+        setTimeout(() => {
+            const checks = [
+                {
+                    label: 'Main Client (geramaSupabase)',
+                    condition: typeof window.geramaSupabase !== 'undefined',
+                    value: typeof window.geramaSupabase !== 'undefined' ? 'Initialized' : 'NOT INITIALIZED'
+                },
+                {
+                    label: 'Media Client (mediaSupabase)',
+                    condition: typeof window.mediaSupabase !== 'undefined',
+                    value: typeof window.mediaSupabase !== 'undefined' ? 'Initialized' : 'NOT INITIALIZED'
+                },
+                {
+                    label: 'Secret Code',
+                    condition: typeof window.GERAMA_SECRET_CODE !== 'undefined',
+                    value: window.GERAMA_SECRET_CODE || 'NOT SET'
+                }
+            ];
+
+            let html = '';
+            checks.forEach(check => {
+                html += `
+                    <div class="check">
+                        ${checkIcon(check.condition)}
+                        <span class="label">${check.label}:</span>
+                        <span class="value ${check.condition ? 'success' : 'error'}">${check.value}</span>
+                    </div>
+                `;
+            });
+            document.getElementById('supabaseCheck').innerHTML = html;
+        }, 700);
+
+        // Test Login Function
+        async function testLogin() {
+            const resultDiv = document.getElementById('loginResult');
+            const email = document.getElementById('testEmail').value.trim();
+            const password = document.getElementById('testPassword').value;
+            const code = document.getElementById('testCode').value.trim();
+
+            resultDiv.innerHTML = '<div class="check"><span class="icon warning">⏳</span><span class="label">Testing login...</span></div>';
+
+            console.log('Starting login test...');
+            console.log('Email:', email);
+            console.log('Secret Code:', code);
+
+            // Check Supabase
+            if (typeof window.geramaSupabase === 'undefined') {
+                resultDiv.innerHTML = `
+                    <div class="check">
+                        <span class="icon error">❌</span>
+                        <span class="label">FAILED:</span>
+                        <span class="value error">Supabase client not available</span>
+                    </div>
+                `;
+                console.error('geramaSupabase is undefined');
+                return;
+            }
+
+            // Check secret code
+            const expected = window.GERAMA_SECRET_CODE || 'GERAMA2026';
+            if (code !== expected) {
+                resultDiv.innerHTML = `
+                    <div class="check">
+                        <span class="icon error">❌</span>
+                        <span class="label">FAILED:</span>
+                        <span class="value error">Invalid secret code</span>
+                    </div>
+                `;
+                console.error('Invalid secret code');
+                return;
+            }
+
+            try {
+                console.log('Calling Supabase signInWithPassword...');
+                const { data, error } = await window.geramaSupabase.auth.signInWithPassword({
+                    email,
+                    password
+                });
+
+                if (error) {
+                    console.error('Login error:', error);
+                    resultDiv.innerHTML = `
+                        <div class="check">
+                            <span class="icon error">❌</span>
+                            <span class="label">LOGIN FAILED:</span>
+                            <span class="value error">${error.message}</span>
+                        </div>
+                        <pre>${JSON.stringify(error, null, 2)}</pre>
+                    `;
+                    return;
+                }
+
+                console.log('Login successful!', data);
+                resultDiv.innerHTML = `
+                    <div class="check">
+                        <span class="icon success">✅</span>
+                        <span class="label">LOGIN SUCCESS!</span>
+                        <span class="value success">Logged in as ${data.user.email}</span>
+                    </div>
+                    <pre>${JSON.stringify(data.user, null, 2)}</pre>
+                `;
+
+            } catch (err) {
+                console.error('Unexpected error:', err);
+                resultDiv.innerHTML = `
+                    <div class="check">
+                        <span class="icon error">❌</span>
+                        <span class="label">EXCEPTION:</span>
+                        <span class="value error">${err.message}</span>
+                    </div>
+                `;
+            }
+        }
+
+        // Log page loaded
+        console.log('Debug page loaded');
+        console.log('Window object ready');
+    </script>
+</body>
+</html>

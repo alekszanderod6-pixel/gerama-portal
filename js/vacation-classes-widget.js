@@ -42,16 +42,16 @@
         + '</div>';
 
     function renderClasses(data) {
+        var widget = document.getElementById('vacationClassesWidget');
         var container = document.getElementById('todayClassesList');
         if (!container) return;
         if (!data || !data.length) {
-            container.innerHTML = '<div style="text-align:center;padding:2rem;opacity:0.85;">'
-                + '<div style="font-size:2.5rem;margin-bottom:0.5rem;">📚</div>'
-                + '<div style="font-weight:700;">No classes today</div>'
-                + '<div style="font-size:0.85rem;opacity:0.8;margin-top:0.3rem;">Check the full schedule for upcoming sessions</div>'
-                + '</div>';
+            // Hide the entire widget when there are no classes
+            if (widget) widget.style.display = 'none';
             return;
         }
+        // Show the widget when there are classes
+        if (widget) widget.style.display = 'block';
         var grid = data.length === 1
             ? 'grid-template-columns:1fr;'
             : data.length === 2
@@ -83,15 +83,8 @@
     }
 
     function paintStaticToday() {
-        var today = getTodayLocal();
-        var now = new Date();
-        var todayItems = STATIC_SCHEDULE.filter(function(c) {
-            if (c.class_date !== today) return false;
-            // Check if class time has passed (filter out past classes)
-            var classDateTime = new Date(c.class_date + ' ' + c.end_time);
-            return classDateTime >= now;
-        });
-        renderClasses(todayItems);
+        // Don't show static schedule - widget hidden by default, only shows if DB has data
+        renderClasses([]);
     }
 
     function tryLoadFromDB() {

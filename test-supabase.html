@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GERAMA Supabase Test</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a2f1f 0%, #1B5E20 100%);
+            min-height: 100vh;
+            padding: 2rem;
+            color: white;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.1);
+            padding: 2rem;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+        h1 { margin-bottom: 1.5rem; }
+        .test-section {
+            background: rgba(0,0,0,0.3);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+        }
+        .test-section h2 { font-size: 1.2rem; margin-bottom: 1rem; color: #FFC107; }
+        .status { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.8rem; }
+        .status .icon { font-size: 1.5rem; }
+        .status .label { font-weight: 600; }
+        .status .value { color: #d1d5db; }
+        .success { color: #10b981; }
+        .error { color: #ef4444; }
+        pre {
+            background: rgba(0,0,0,0.5);
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 0.85rem;
+            margin-top: 1rem;
+        }
+        button {
+            background: #FFC107;
+            color: #1B5E20;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 30px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+        button:hover { background: #FFD54F; }
+    </style>
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <script src="js/env-config.js"></script>
+    <script src="js/supabase-config.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 GERAMA Supabase Configuration Test</h1>
+        
+        <div class="test-section">
+            <h2>1. Environment Configuration</h2>
+            <div id="envTest">Checking...</div>
+        </div>
+
+        <div class="test-section">
+            <h2>2. Supabase Client Initialization</h2>
+            <div id="clientTest">Checking...</div>
+        </div>
+
+        <div class="test-section">
+            <h2>3. Database Connection</h2>
+            <div id="dbTest">Checking...</div>
+            <button onclick="testDatabaseConnection()">Test Connection</button>
+        </div>
+
+        <div class="test-section">
+            <h2>4. Authentication Status</h2>
+            <div id="authTest">Checking...</div>
+        </div>
+
+        <div class="test-section">
+            <h2>Console Output</h2>
+            <pre id="consoleOutput"></pre>
+        </div>
+    </div>
+
+    <script>
+        const consoleOutput = document.getElementById('consoleOutput');
+        const originalLog = console.log;
+        const originalError = console.error;
+        
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            consoleOutput.textContent += args.join(' ') + '\n';
+        };
+        
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            consoleOutput.textContent += '❌ ERROR: ' + args.join(' ') + '\n';
+        };
+
+        function checkIcon(condition) {
+            return condition ? '<span class="icon success">✅</span>' : '<span class="icon error">❌</span>';
+        }
+
+        // Test 1: Environment Configuration
+        setTimeout(() => {
+            const envTest = document.getElementById('envTest');
+            const checks = [
+                { label: 'SUPABASE_URL', value: window.__SUPABASE_URL },
+                { label: 'SUPABASE_KEY', value: window.__SUPABASE_KEY ? '***' + window.__SUPABASE_KEY.slice(-8) : 'NOT SET' },
+                { label: 'MEDIA_SUPABASE_URL', value: window.__MEDIA_SUPABASE_URL },
+                { label: 'MEDIA_SUPABASE_KEY', value: window.__MEDIA_SUPABASE_KEY ? '***' + window.__MEDIA_SUPABASE_KEY.slice(-8) : 'NOT SET' },
+                { label: 'GERAMA_CODE', value: window.__GERAMA_CODE },
+                { label: 'GROQ_API_KEY', value: window.__GROQ_API_KEY ? '***' + window.__GROQ_API_KEY.slice(-8) : 'NOT SET' }
+            ];
+
+            let html = '';
+            checks.forEach(check => {
+                const isSet = check.value && check.value !== '' && !check.value.includes('NOT SET');
+                html += `
+                    <div class="status">
+                        ${checkIcon(isSet)}
+                        <span class="label">${check.label}:</span>
+                        <span class="value">${check.value || '❌ EMPTY'}</span>
+                    </div>
+                `;
+            });
+            envTest.innerHTML = html;
+        }, 100);
+
+        // Test 2: Supabase Client
+        setTimeout(() => {
+            const clientTest = document.getElementById('clientTest');
+            const checks = [
+                { label: 'Supabase Library', value: typeof window.supabase !== 'undefined' },
+                { label: 'Main Client (geramaSupabase)', value: typeof window.geramaSupabase !== 'undefined' },
+                { label: 'Media Client (mediaSupabase)', value: typeof window.mediaSupabase !== 'undefined' },
+                { label: 'Secret Code', value: typeof window.GERAMA_SECRET_CODE !== 'undefined' }
+            ];
+
+            let html = '';
+            checks.forEach(check => {
+                html += `
+                    <div class="status">
+                        ${checkIcon(check.value)}
+                        <span class="label">${check.label}:</span>
+                        <span class="value ${check.value ? 'success' : 'error'}">${check.value ? '✓ Loaded' : '✗ Not Found'}</span>
+                    </div>
+                `;
+            });
+            clientTest.innerHTML = html;
+        }, 500);
+
+        // Test 4: Auth Status
+        setTimeout(async () => {
+            const authTest = document.getElementById('authTest');
+            if (typeof window.geramaSupabase === 'undefined') {
+                authTest.innerHTML = '<div class="status error">❌ Supabase client not available</div>';
+                return;
+            }
+
+            try {
+                const { data: { session } } = await window.geramaSupabase.auth.getSession();
+                if (session) {
+                    authTest.innerHTML = `
+                        <div class="status success">
+                            ✅ <span class="label">Logged in as:</span> <span class="value">${session.user.email}</span>
+                        </div>
+                    `;
+                } else {
+                    authTest.innerHTML = '<div class="status">ℹ️ <span class="value">Not logged in</span></div>';
+                }
+            } catch (error) {
+                authTest.innerHTML = `<div class="status error">❌ Auth check failed: ${error.message}</div>`;
+            }
+        }, 600);
+
+        // Test 3: Database Connection (manual trigger)
+        async function testDatabaseConnection() {
+            const dbTest = document.getElementById('dbTest');
+            dbTest.innerHTML = '<div class="status">⏳ Testing database connection...</div>';
+
+            if (typeof window.geramaSupabase === 'undefined') {
+                dbTest.innerHTML = '<div class="status error">❌ Supabase client not available</div>';
+                return;
+            }
+
+            try {
+                // Try to query a simple table
+                const { data, error } = await window.geramaSupabase
+                    .from('announcements')
+                    .select('id')
+                    .limit(1);
+
+                if (error) {
+                    dbTest.innerHTML = `
+                        <div class="status error">
+                            ❌ <span class="label">Database Error:</span> <span class="value">${error.message}</span>
+                        </div>
+                        <pre>${JSON.stringify(error, null, 2)}</pre>
+                    `;
+                } else {
+                    dbTest.innerHTML = `
+                        <div class="status success">
+                            ✅ <span class="label">Database Connected!</span>
+                        </div>
+                        <div class="status">
+                            ℹ️ <span class="label">Query successful</span> <span class="value">(Found ${data ? data.length : 0} record)</span>
+                        </div>
+                    `;
+                }
+            } catch (err) {
+                dbTest.innerHTML = `
+                    <div class="status error">
+                        ❌ <span class="label">Connection Failed:</span> <span class="value">${err.message}</span>
+                    </div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
