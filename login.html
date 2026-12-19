@@ -232,6 +232,13 @@
                     return;
                 }
 
+                // Show success message BEFORE redirect
+                errorMsg.style.color = '#065f46';
+                errorMsg.style.background = '#d1fae5';
+                errorMsg.style.padding = '0.6rem 1rem';
+                errorMsg.style.borderRadius = '10px';
+                errorMsg.innerText = '✅ Login successful! Redirecting...';
+
                 // Persist login state
                 sessionStorage.setItem('gerama_loggedIn', 'true');
                 localStorage.setItem('gerama_loggedIn', 'true');
@@ -285,8 +292,11 @@
                     window.geramaLinkOneSignal();
                 }
 
-                // Redirect to home
-                window.location.href = 'index.html';
+                // Wait for session to fully persist, then redirect to DASHBOARD (not public homepage)
+                console.log('✅ Login complete, redirecting to dashboard...');
+                setTimeout(() => {
+                    window.location.replace('dashboard.html');
+                }, 500);
 
             } catch (err) {
                 shake('Login failed. Please try again.');
