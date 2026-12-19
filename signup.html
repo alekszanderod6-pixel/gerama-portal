@@ -7,21 +7,19 @@
     <link rel="icon" type="image/jpg" href="images/geramalogo.jpg">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
-    <script src="js/env-config.js" onerror="console.warn('env-config.js not found')"></script>
-    <script src="js/supabase-config.js" onerror="console.warn('supabase-config.js not found')"></script>
     
-    <!-- Initialize Supabase if config script didn't load -->
+    <!-- EMBEDDED CONFIG - GUARANTEED TO WORK -->
     <script>
-        (function() {
-            setTimeout(function() {
-                // Only initialize if config scripts failed to load
-                if (typeof window.geramaSupabase === 'undefined' && typeof window.supabase !== 'undefined') {
-                    console.log('[GERAMA] Config scripts did not load - initialization failed');
-                    console.error('[GERAMA] Please ensure js/env-config.js and js/supabase-config.js are accessible');
-                }
-            }, 1000);
-        })();
+        // Set configuration IMMEDIATELY before any other scripts
+        window.__SUPABASE_URL = 'https://obfhmyeghurqfxingwtu.supabase.co';
+        window.__SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9iZmhteWVnaHVycWZ4aW5nd3R1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU3OTIxODMsImV4cCI6MjEwMTM2ODE4M30.mAgIHzhodRXTya-BfhA_ZLD2eoeshle79Zx6isKbXj4';
+        window.__MEDIA_SUPABASE_URL = 'https://ykffelsvpopmpeagyhse.supabase.co';
+        window.__MEDIA_SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlrZmZlbHN2cG9wbXBlYWd5aHNlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE0NjE0NTgsImV4cCI6MjEwNzAzNzQ1OH0.zAtMslRU12VFDD93p8oJCao-HoAnDdCaQD3UFFNuwo8';
+        window.__GERAMA_CODE = 'GERAMA2026';
+        console.log('[GERAMA-EMBEDDED] Configuration loaded');
     </script>
+    
+    <script src="js/supabase-config.js"></script>
     
     <!-- OneSignal Web Push -->
     <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
