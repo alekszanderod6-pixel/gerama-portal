@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GERAMA Login Test (Standalone)</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a2f1f 0%, #1B5E20 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+        .container {
+            max-width: 500px;
+            width: 100%;
+            background: white;
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 { color: #1B5E20; margin-bottom: 1.5rem; text-align: center; }
+        .form-group { margin-bottom: 1.2rem; }
+        .form-group label { display: block; font-weight: 600; margin-bottom: 0.5rem; color: #1e2a3e; }
+        .form-group input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #1B5E20;
+            box-shadow: 0 0 0 3px rgba(27,94,32,0.1);
+        }
+        button {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #1B5E20, #2E7D32);
+            color: white;
+            border: none;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+        button:hover { background: linear-gradient(135deg, #FFC107, #FFD54F); color: #1B5E20; }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .message {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 600;
+            display: none;
+        }
+        .message.success { background: #d1fae5; color: #065f46; display: block; }
+        .message.error { background: #fee2e2; color: #991b1b; display: block; }
+        .message.info { background: #dbeafe; color: #1e40af; display: block; }
+        .status {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: #f3f4f6;
+            border-radius: 12px;
+            font-size: 0.85rem;
+        }
+        .status-item { margin-bottom: 0.5rem; display: flex; gap: 0.5rem; }
+        .status-item .label { font-weight: 600; }
+        .check { color: #10b981; }
+        .cross { color: #ef4444; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 GERAMA Login Test</h1>
+        
+        <div id="statusBox" class="status">
+            <div class="status-item">
+                <span class="label">Status:</span>
+                <span id="statusText">Initializing...</span>
+            </div>
+        </div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="email" value="alexandero.dwumaah@gmail.com" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="password" required>
+            </div>
+            <div class="form-group">
+                <label>Secret Code</label>
+                <input type="text" id="secretCode" value="GERAMA2026" required>
+            </div>
+            <button type="submit" id="submitBtn">Sign In</button>
+        </form>
+
+        <div id="message" class="message"></div>
+    </div>
+
+    <!-- Load Supabase from CDN -->
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+
+    <script>
+        // Configuration embedded directly (no external files)
+        const SUPABASE_URL = 'https://obfhmyeghurqfxingwtu.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9iZmhteWVnaHVycWZ4aW5nd3R1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU3OTIxODMsImV4cCI6MjEwMTM2ODE4M30.mAgIHzhodRXTya-BfhA_ZLD2eoeshle79Zx6isKbXj4';
+        const GERAMA_CODE = 'GERAMA2026';
+
+        let supabaseClient = null;
+        const statusText = document.getElementById('statusText');
+        const messageDiv = document.getElementById('message');
+        const submitBtn = document.getElementById('submitBtn');
+
+        function showMessage(text, type) {
+            messageDiv.textContent = text;
+            messageDiv.className = 'message ' + type;
+        }
+
+        // Initialize Supabase
+        function initSupabase() {
+            console.log('=== INITIALIZATION START ===');
+            console.log('1. Checking for Supabase library...');
+            
+            if (typeof window.supabase === 'undefined') {
+                console.error('❌ Supabase library not loaded');
+                statusText.innerHTML = '<span class="cross">✗</span> Supabase library not loaded';
+                showMessage('Failed to load Supabase library. Check your internet connection.', 'error');
+                return false;
+            }
+            
+            console.log('✓ Supabase library loaded');
+            console.log('2. Creating Supabase client...');
+            
+            try {
+                const { createClient } = window.supabase;
+                supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY);
+                
+                console.log('✓ Supabase client created');
+                console.log('3. Configuration:');
+                console.log('   - URL:', SUPABASE_URL);
+                console.log('   - Key:', '***' + SUPABASE_KEY.slice(-8));
+                console.log('=== INITIALIZATION COMPLETE ===');
+                
+                statusText.innerHTML = '<span class="check">✓</span> Ready to login';
+                submitBtn.disabled = false;
+                return true;
+            } catch (error) {
+                console.error('❌ Failed to create client:', error);
+                statusText.innerHTML = '<span class="cross">✗</span> Initialization failed';
+                showMessage('Failed to initialize: ' + error.message, 'error');
+                return false;
+            }
+        }
+
+        // Wait for Supabase library to load
+        let initAttempts = 0;
+        const maxAttempts = 50;
+
+        function waitForSupabase() {
+            initAttempts++;
+            console.log('Waiting for Supabase library... attempt', initAttempts);
+            
+            if (typeof window.supabase !== 'undefined') {
+                initSupabase();
+            } else if (initAttempts < maxAttempts) {
+                setTimeout(waitForSupabase, 100);
+            } else {
+                console.error('❌ Timeout waiting for Supabase library');
+                statusText.innerHTML = '<span class="cross">✗</span> Timeout loading Supabase';
+                showMessage('Failed to load Supabase after 5 seconds. Check your internet connection.', 'error');
+            }
+        }
+
+        // Start initialization
+        waitForSupabase();
+
+        // Handle login
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (!supabaseClient) {
+                showMessage('Authentication not ready. Please wait or refresh the page.', 'error');
+                return;
+            }
+
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const secretCode = document.getElementById('secretCode').value.trim();
+
+            // Validate secret code
+            if (secretCode !== GERAMA_CODE) {
+                showMessage('Invalid secret code. Please enter the correct GERAMA code.', 'error');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Signing in...';
+            showMessage('Signing in...', 'info');
+
+            console.log('=== LOGIN ATTEMPT ===');
+            console.log('Email:', email);
+
+            try {
+                const { data, error } = await supabaseClient.auth.signInWithPassword({
+                    email,
+                    password
+                });
+
+                if (error) {
+                    console.error('❌ Login error:', error);
+                    
+                    let errorMsg = 'Login failed: ';
+                    if (error.message.toLowerCase().includes('invalid')) {
+                        errorMsg = 'Invalid email or password.';
+                    } else if (error.message.toLowerCase().includes('rate')) {
+                        errorMsg = 'Too many attempts. Please wait 1 hour or use incognito mode.';
+                    } else {
+                        errorMsg += error.message;
+                    }
+                    
+                    showMessage(errorMsg, 'error');
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Sign In';
+                    return;
+                }
+
+                console.log('✓ Login successful!');
+                console.log('User:', data.user.email);
+                console.log('=== LOGIN COMPLETE ===');
+
+                showMessage('✓ Login successful! Redirecting...', 'success');
+                
+                // Store session
+                sessionStorage.setItem('gerama_loggedIn', 'true');
+                localStorage.setItem('gerama_loggedIn', 'true');
+                
+                // Redirect after short delay
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1500);
+
+            } catch (err) {
+                console.error('❌ Unexpected error:', err);
+                showMessage('Unexpected error: ' + err.message, 'error');
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Sign In';
+            }
+        });
+    </script>
+</body>
+</html>

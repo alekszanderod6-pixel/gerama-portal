@@ -94,10 +94,36 @@
     </style>
     <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
     <script src="js/env-config.js" onerror="console.warn('env-config.js not found')"></script>
-    <script src="js/supabase-config.js"></script>
+    <script src="js/supabase-config.js" onerror="console.warn('supabase-config.js not found')"></script>
+    
+    <!-- Initialize Supabase if config script didn't load -->
+    <script>
+        (function() {
+            setTimeout(function() {
+                // Only initialize if config scripts failed to load
+                if (typeof window.geramaSupabase === 'undefined' && typeof window.supabase !== 'undefined') {
+                    console.log('[GERAMA] Config scripts did not load - initialization failed');
+                    console.error('[GERAMA] Please ensure js/env-config.js and js/supabase-config.js are accessible');
+                }
+            }, 1000);
+        })();
+    </script>
+    
     <!-- OneSignal Web Push -->
     <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-    <script src="js/onesignal-init.js" defer></script>
+    <script src="js/onesignal-init.js" defer onerror="console.warn('onesignal-init.js not found')"></script>
+    <!-- Debug logging -->
+    <script>
+        window.addEventListener('load', function() {
+            console.log('=== GERAMA LOGIN DEBUG ===');
+            console.log('1. window.supabase:', typeof window.supabase);
+            console.log('2. window.__SUPABASE_URL:', window.__SUPABASE_URL);
+            console.log('3. window.__SUPABASE_KEY:', window.__SUPABASE_KEY ? '***' + window.__SUPABASE_KEY.slice(-6) : 'EMPTY');
+            console.log('4. window.geramaSupabase:', typeof window.geramaSupabase);
+            console.log('5. window.GERAMA_SECRET_CODE:', window.GERAMA_SECRET_CODE);
+            console.log('=========================');
+        });
+    </script>
 </head>
 <body>
     <div class="login-container" id="loginCard">
@@ -155,11 +181,26 @@
                 setTimeout(() => loginCard.classList.remove('shake'), 500);
             }
 
-            // Check Supabase
+            // Wait for Supabase to initialize (max 5 seconds)
+            let attempts = 0;
+            while (typeof window.geramaSupabase === 'undefined' && attempts < 50) {
+                console.log('Waiting for Supabase initialization... attempt', attempts + 1);
+                await new Promise(resolve => setTimeout(resolve, 100));
+                attempts++;
+            }
+
+            // Check Supabase after waiting
             if (typeof window.geramaSupabase === 'undefined') {
-                shake('Authentication service not available. Please refresh.');
+                console.error('GERAMA SUPABASE NOT INITIALIZED');
+                console.error('Check the following:');
+                console.error('- window.supabase:', typeof window.supabase);
+                console.error('- window.__SUPABASE_URL:', window.__SUPABASE_URL);
+                console.error('- window.__SUPABASE_KEY:', window.__SUPABASE_KEY ? 'SET' : 'EMPTY');
+                shake('Authentication service not available. Check browser console (F12) for details.');
                 return;
             }
+
+            console.log('Supabase available, proceeding with login...');
 
             // Validate secret code
             const expected = window.GERAMA_SECRET_CODE || 'GERAMA2026';

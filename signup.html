@@ -8,10 +8,36 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
     <script src="js/env-config.js" onerror="console.warn('env-config.js not found')"></script>
-    <script src="js/supabase-config.js"></script>
+    <script src="js/supabase-config.js" onerror="console.warn('supabase-config.js not found')"></script>
+    
+    <!-- Initialize Supabase if config script didn't load -->
+    <script>
+        (function() {
+            setTimeout(function() {
+                // Only initialize if config scripts failed to load
+                if (typeof window.geramaSupabase === 'undefined' && typeof window.supabase !== 'undefined') {
+                    console.log('[GERAMA] Config scripts did not load - initialization failed');
+                    console.error('[GERAMA] Please ensure js/env-config.js and js/supabase-config.js are accessible');
+                }
+            }, 1000);
+        })();
+    </script>
+    
     <!-- OneSignal Web Push -->
     <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-    <script src="js/onesignal-init.js" defer></script>
+    <script src="js/onesignal-init.js" defer onerror="console.warn('onesignal-init.js not found')"></script>
+    <!-- Debug logging -->
+    <script>
+        window.addEventListener('load', function() {
+            console.log('=== GERAMA SIGNUP DEBUG ===');
+            console.log('1. window.supabase:', typeof window.supabase);
+            console.log('2. window.__SUPABASE_URL:', window.__SUPABASE_URL);
+            console.log('3. window.__SUPABASE_KEY:', window.__SUPABASE_KEY ? '***' + window.__SUPABASE_KEY.slice(-6) : 'EMPTY');
+            console.log('4. window.geramaSupabase:', typeof window.geramaSupabase);
+            console.log('5. window.GERAMA_SECRET_CODE:', window.GERAMA_SECRET_CODE);
+            console.log('===========================');
+        });
+    </script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -269,10 +295,27 @@ document.getElementById('form').addEventListener('submit', async function(e) {
         return;
     }
 
-    // –– SUPABASE CHECK ––
-    if (typeof window.geramaSupabase === 'undefined') {
-        showMsg('Authentication service not ready. Please refresh the page.', 'error'); return;
+    // –– SUPABASE CHECK WITH RETRY ––
+    let supabaseAttempts = 0;
+    while (typeof window.geramaSupabase === 'undefined' && supabaseAttempts < 50) {
+        console.log('Waiting for Supabase initialization... attempt', supabaseAttempts + 1);
+        await new Promise(resolve => setTimeout(resolve, 100));
+        supabaseAttempts++;
     }
+
+    if (typeof window.geramaSupabase === 'undefined') {
+        console.error('GERAMA SUPABASE NOT INITIALIZED');
+        console.error('Check the following:');
+        console.error('- window.supabase:', typeof window.supabase);
+        console.error('- window.__SUPABASE_URL:', window.__SUPABASE_URL);
+        console.error('- window.__SUPABASE_KEY:', window.__SUPABASE_KEY ? 'SET' : 'EMPTY');
+        showMsg('Authentication service not ready. Check browser console (F12) for details.', 'error');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i>✨</i> Create Account';
+        return;
+    }
+
+    console.log('Supabase available, proceeding with signup...');
 
     submitBtn.disabled = true;
     submitBtn.textContent = '⏳ Creating account...';
